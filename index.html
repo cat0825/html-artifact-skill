@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTML Artifact — Craft Agent Skill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/motion@latest/dist/motion.min.js"></script>
+<style>
+  :root {
+    --ink: #0a0a0b;
+    --paper: #f1efea;
+    --accent: #2a2a2e;
+    --muted: #7a7a80;
+    --border: #d8d5cf;
+    --card-bg: #fff;
+    --code-bg: #f6f4f0;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.06), 0 2px 4px rgba(0,0,0,0.04);
+    --radius: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.7;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== Layout ===== */
+  .container { max-width: 960px; margin: 0 auto; padding: 0 32px; }
+
+  /* ===== Nav ===== */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(241,239,234,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  nav .container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+  }
+  nav .logo {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--ink);
+    text-decoration: none;
+    letter-spacing: -0.3px;
+  }
+  nav .links { display: flex; gap: 24px; }
+  nav .links a {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  nav .links a:hover { color: var(--ink); }
+
+  /* ===== Hero ===== */
+  .hero {
+    padding: 100px 0 80px;
+    text-align: center;
+    position: relative;
+  }
+  .hero .kicker {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: clamp(36px, 5vw, 52px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -1px;
+    margin-bottom: 24px;
+  }
+  .hero .subtitle {
+    font-size: 17px;
+    color: var(--muted);
+    max-width: 560px;
+    margin: 0 auto 36px;
+    line-height: 1.8;
+  }
+  .hero .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    padding: 10px 24px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-primary { background: var(--ink); color: var(--paper); }
+  .btn-primary:hover { background: #333; transform: translateY(-1px); }
+  .btn-ghost { background: transparent; color: var(--ink); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: rgba(0,0,0,0.04); }
+
+  /* ===== Section ===== */
+  section { padding: 64px 0; }
+  section + section { border-top: 1px solid var(--border); }
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    margin-bottom: 16px;
+  }
+  .section-desc {
+    color: var(--accent);
+    font-size: 15px;
+    max-width: 640px;
+    margin-bottom: 40px;
+    line-height: 1.8;
+  }
+
+  /* ===== Cards ===== */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+  .card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+  .card .card-icon {
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 8px;
+    background: var(--code-bg);
+    margin-bottom: 16px;
+    color: var(--ink);
+  }
+  .card h3 {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .card p { color: var(--muted); font-size: 13px; line-height: 1.7; }
+
+  /* ===== Themes ===== */
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 12px;
+  }
+  .theme-card {
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: default;
+  }
+  .theme-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .theme-preview {
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .theme-meta {
+    padding: 12px 14px;
+    background: var(--card-bg);
+  }
+  .theme-meta .name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 2px;
+  }
+  .theme-meta .hex {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* ===== Font System ===== */
+  .font-demo {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .font-row {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .font-row:last-child { border-bottom: none; }
+  .font-row .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+  }
+  .font-serif { font-family: 'Noto Serif SC', serif; font-size: 22px; font-weight: 600; }
+  .font-sans { font-family: 'Noto Sans SC', sans-serif; font-size: 15px; color: var(--accent); }
+  .font-mono { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--muted); }
+  .font-num { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 600; letter-spacing: -1px; }
+
+  /* ===== Pipeline ===== */
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2px;
+    position: relative;
+  }
+  .step {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 16px;
+    text-align: center;
+    position: relative;
+  }
+  .step .nb {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--muted);
+    opacity: 0.4;
+    margin-bottom: 12px;
+  }
+  .step h4 {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .step p { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  /* ===== Components Grid ===== */
+  .comp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .comp-box {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+  }
+  .comp-box h4 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  /* Stats Demo */
+  .stat-row {
+    display: flex;
+    justify-content: space-around;
+    text-align: center;
+  }
+  .stat-item .num {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -1px;
+    display: block;
+  }
+  .stat-item .num .unit {
+    font-size: 16px;
+    font-weight: 400;
+    opacity: 0.5;
+  }
+  .stat-item .meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    display: block;
+    margin-top: 4px;
+  }
+  .stat-item .sub {
+    font-size: 12px;
+    color: #4a9e6e;
+    display: block;
+    margin-top: 2px;
+  }
+
+  /* Badges */
+  .badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 4px;
+    display: inline-block;
+    margin: 2px 4px 2px 0;
+  }
+  .badge-success { background: #e8f5e9; color: #2e7d32; }
+  .badge-warn { background: #fff8e1; color: #f57f17; }
+  .badge-danger { background: #fbe9e7; color: #c62828; }
+  .badge-info { background: #e3f2fd; color: #1565c0; }
+
+  /* Callout */
+  .callout-demo {
+    border-left: 3px solid var(--ink);
+    padding: 16px 20px;
+    background: var(--code-bg);
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+  .callout-demo .quote {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 16px;
+    font-style: italic;
+    line-height: 1.7;
+    margin-bottom: 8px;
+  }
+  .callout-demo .cite {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* ===== Code Block ===== */
+  .code-block {
+    background: #1e1e2e;
+    color: #cdd6f4;
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-x: auto;
+    position: relative;
+  }
+  .code-block .kw { color: #cba6f7; }
+  .code-block .fn { color: #89b4fa; }
+  .code-block .str { color: #a6e3a1; }
+  .code-block .cm { color: #6c7086; }
+  .code-block .tag { color: #f38ba8; }
+  .code-block .attr { color: #fab387; }
+
+  /* ===== Footer ===== */
+  footer {
+    padding: 48px 0;
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+  footer .links { display: flex; gap: 20px; justify-content: center; margin-bottom: 16px; }
+  footer .links a {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  footer .links a:hover { color: var(--ink); }
+  footer .copy {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--border);
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 768px) {
+    .pipeline { grid-template-columns: 1fr; }
+    .comp-grid { grid-template-columns: 1fr; }
+    .font-row { grid-template-columns: 1fr; gap: 8px; }
+    nav .links { display: none; }
+    .hero { padding: 64px 0 48px; }
+    section { padding: 48px 0; }
+  }
+
+  /* ===== Animations ===== */
+  [data-anim] {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+  <div class="container">
+    <a href="#" class="logo">HTML Artifact</a>
+    <div class="links">
+      <a href="#features">Features</a>
+      <a href="#themes">Themes</a>
+      <a href="#typography">Typography</a>
+      <a href="#workflow">Workflow</a>
+      <a href="#components">Components</a>
+      <a href="https://github.com/cat0825/html-artifact-skill" target="_blank">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container">
+    <div class="kicker">Craft Agent Skill</div>
+    <h1>HTML Artifact</h1>
+    <p class="subtitle">用精美 HTML 替代 Markdown 输出 — 杂志级设计系统：衬线标题 + 非衬线正文 + 等宽元数据三级字体分工、5 套主题色、WebGL 流体背景、Lucide 图标、Motion One 入场动效。</p>
+    <div class="actions">
+      <a href="https://github.com/cat0825/html-artifact-skill" class="btn btn-primary" target="_blank">
+        <i data-lucide="github" style="width:14px;height:14px"></i> View on GitHub
+      </a>
+      <a href="#workflow" class="btn btn-ghost">
+        <i data-lucide="arrow-down" style="width:14px;height:14px"></i> Learn More
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Core Philosophy -->
+<section id="features">
+  <div class="container">
+    <div class="section-label">Core Philosophy</div>
+    <div class="section-title">为什么用 HTML 而非 Markdown？</div>
+    <div class="section-desc">当信息复杂度超过纯文本的承载力时，HTML 的布局、交互和视觉层级能力让沟通效率提升一个量级。不是「为了好看」，而是「看得更快、决策更准」。</div>
+    <div class="card-grid">
+      <div class="card" data-anim>
+        <div class="card-icon"><i data-lucide="layout-grid" style="width:18px;height:18px"></i></div>
+        <h3>方案对比</h3>
+        <p>卡片网格布局，一屏看完所有方案的优劣、成本、适用场景</p>
+      </div>
+      <div class="card" data-anim>
+        <div class="card-icon"><i data-lucide="git-pull-request" style="width:18px;height:18px"></i></div>
+        <h3>代码审查</h3>
+        <p>渲染 diff + 颜色标注严重度 + 流程图，PR 说明一目了然</p>
+      </div>
+      <div class="card" data-anim>
+        <div class="card-icon"><i data-lucide="network" style="width:18px;height:18px"></i></div>
+        <h3>架构设计</h3>
+        <p>SVG 矢量图，比 ASCII 图清晰 10 倍，数据流和模块关系清晰呈现</p>
+      </div>
+      <div class="card" data-anim>
+        <div class="card-icon"><i data-lucide="bar-chart-3" style="width:18px;height:18px"></i></div>
+        <h3>分析报告</h3>
+        <p>KPI 面板 + 表格 + 图表，数据驱动的周报和分析一屏呈现</p>
+      </div>
+      <div class="card" data-anim>
+        <div class="card-icon"><i data-lucide="sliders" style="width:18px;height:18px"></i></div>
+        <h3>参数调节</h3>
+        <p>滑块 + 实时预览 + 复制按钮，交互式设计原型</p>
+      </div>
+      <div class="card" data-anim>
+        <div class="card-icon"><i data-lucide="file-text" style="width:18px;height:18px"></i></div>
+        <h3>长文档导航</h3>
+        <p>Tab 分栏、目录导航、搜索过滤，100+ 行文档不再迷失</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Typography -->
+<section id="typography">
+  <div class="container">
+    <div class="section-label">Design System</div>
+    <div class="section-title">三级字体分工</div>
+    <div class="section-desc">衬线标题、非衬线正文、等宽元数据 — 三种字体各司其职，共同定义视觉层级。严禁混用。</div>
+    <div class="font-demo" data-anim>
+      <div class="font-row">
+        <div class="label">标题 · Serif</div>
+        <div class="font-serif">方案对比与决策分析</div>
+      </div>
+      <div class="font-row">
+        <div class="label">正文 · Sans</div>
+        <div class="font-sans">当信息复杂度超过纯文本的承载力时，HTML 的布局能力让沟通效率提升一个量级。</div>
+      </div>
+      <div class="font-row">
+        <div class="label">元数据 · Mono</div>
+        <div class="font-mono">CRAFT AGENT · SKILL · 2025.01</div>
+      </div>
+      <div class="font-row">
+        <div class="label">数字 · Display</div>
+        <div class="font-num">4.2<span style="font-size:16px;opacity:0.5;font-weight:400">M</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Themes -->
+<section id="themes">
+  <div class="container">
+    <div class="section-label">Color Themes</div>
+    <div class="section-title">5 套预设主题色</div>
+    <div class="section-desc">按场景推荐主题色，不支持自定义 hex 值。不知道选什么就用墨水经典。</div>
+    <div class="theme-grid" data-anim>
+      <div class="theme-card">
+        <div class="theme-preview" style="background:#0a0a0b;color:#f1efea;">笔墨间</div>
+        <div class="theme-meta">
+          <div class="name">墨水经典</div>
+          <div class="hex">#0a0a0b → #f1efea</div>
+        </div>
+      </div>
+      <div class="theme-card">
+        <div class="theme-preview" style="background:#0a1f3d;color:#f1f3f5;">深海蓝</div>
+        <div class="theme-meta">
+          <div class="name">靛蓝瓷</div>
+          <div class="hex">#0a1f3d → #f1f3f5</div>
+        </div>
+      </div>
+      <div class="theme-card">
+        <div class="theme-preview" style="background:#1a2e1f;color:#f5f1e8;">松林间</div>
+        <div class="theme-meta">
+          <div class="name">森林墨</div>
+          <div class="hex">#1a2e1f → #f5f1e8</div>
+        </div>
+      </div>
+      <div class="theme-card">
+        <div class="theme-preview" style="background:#2a1e13;color:#eedfc7;">旧时光</div>
+        <div class="theme-meta">
+          <div class="name">牛皮纸</div>
+          <div class="hex">#2a1e13 → #eedfc7</div>
+        </div>
+      </div>
+      <div class="theme-card">
+        <div class="theme-preview" style="background:#1f1a14;color:#f0e6d2;">沙漠色</div>
+        <div class="theme-meta">
+          <div class="name">沙丘</div>
+          <div class="hex">#1f1a14 → #f0e6d2</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Workflow -->
+<section id="workflow">
+  <div class="container">
+    <div class="section-label">Workflow</div>
+    <div class="section-title">5 步完成</div>
+    <div class="section-desc">从需求到输出，每一步都有明确的规范和可复用的组件。</div>
+    <div class="pipeline" data-anim>
+      <div class="step">
+        <div class="nb">01</div>
+        <h4>确定需求</h4>
+        <p>页面类型、主题色、所需组件、是否需要交互</p>
+      </div>
+      <div class="step">
+        <div class="nb">02</div>
+        <h4>拷贝模板</h4>
+        <p>从 template.html 拷贝，替换所有占位符</p>
+      </div>
+      <div class="step">
+        <div class="nb">03</div>
+        <h4>选定主题</h4>
+        <p>从 5 套预设中选一套，替换 CSS 变量</p>
+      </div>
+      <div class="step">
+        <div class="nb">04</div>
+        <h4>填充内容</h4>
+        <p>用预定义 CSS 类构建，遵循三级字体规则</p>
+      </div>
+      <div class="step">
+        <div class="nb">05</div>
+        <h4>输出预览</h4>
+        <p>html-preview 渲染，Motion One 自动入场</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Components -->
+<section id="components">
+  <div class="container">
+    <div class="section-label">Components</div>
+    <div class="section-title">内置组件库</div>
+    <div class="section-desc">所有组件均在 template.html 中预定义，直接使用 CSS 类即可。</div>
+    <div class="comp-grid">
+      <div class="comp-box" data-anim>
+        <h4>KPI 数据面板</h4>
+        <div class="stat-row">
+          <div class="stat-item">
+            <span class="num">4.2<span class="unit">M</span></span>
+            <span class="meta">REVENUE</span>
+            <span class="sub">+15.2%</span>
+          </div>
+          <div class="stat-item">
+            <span class="num">342</span>
+            <span class="meta">USERS</span>
+            <span class="sub">+8.7%</span>
+          </div>
+          <div class="stat-item">
+            <span class="num">99.2<span class="unit">%</span></span>
+            <span class="meta">UPTIME</span>
+            <span class="sub">+0.3%</span>
+          </div>
+        </div>
+      </div>
+      <div class="comp-box" data-anim>
+        <h4>状态标签</h4>
+        <div style="margin-bottom:8px">
+          <span class="badge badge-success">已完成</span>
+          <span class="badge badge-warn">进行中</span>
+          <span class="badge badge-danger">阻塞</span>
+          <span class="badge badge-info">待审</span>
+        </div>
+        <div style="margin-top:20px">
+          <span class="badge" style="background:#f3e8ff;color:#7c3aed;">DESIGN</span>
+          <span class="badge" style="background:#fef3c7;color:#d97706;">P1</span>
+          <span class="badge" style="background:#ecfdf5;color:#059669;">V2.0</span>
+        </div>
+      </div>
+      <div class="comp-box" data-anim>
+        <h4>引用框 Callout</h4>
+        <div class="callout-demo">
+          <div class="quote">"The unreasonable effectiveness of HTML is that it can communicate complex ideas with visual clarity that text simply cannot match."</div>
+          <div class="cite">— @trq212</div>
+        </div>
+      </div>
+      <div class="comp-box" data-anim>
+        <h4>代码块 Diff</h4>
+        <div class="code-block">
+<span class="cm">// Before</span>
+<span class="kw">const</span> data = <span class="fn">fetch</span>(<span class="str">'/api'</span>);
+<span style="color:#f388bb">- return data.json();</span>
+<span style="color:#a6e3a1">+ const result = <span class="kw">await</span> data.json();</span>
+<span style="color:#a6e3a1">+ <span class="kw">return</span> result.items;</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Code Example -->
+<section>
+  <div class="container">
+    <div class="section-label">Quick Start</div>
+    <div class="section-title">快速上手</div>
+    <div class="section-desc">只需 3 步：拷贝模板 → 填充内容 → 输出预览。</div>
+    <div class="code-block" data-anim>
+<span class="cm"># Step 1: 拷贝模板</span>
+<span class="fn">cp</span> <span class="str">"skill/assets/template.html"</span> <span class="str">"./output/index.html"</span>
+
+<span class="cm"># Step 2: 替换占位符</span>
+<span class="cm"># - &lt;title&gt; → 实际页面标题</span>
+<span class="cm"># - .top-bar → 文档类型 · 分类 · 日期</span>
+<span class="cm"># - .page-footer → 项目名</span>
+
+<span class="cm"># Step 3: 在 &lt;!-- CONTENT_HERE --&gt; 处填充内容</span>
+<span class="cm"># 使用预定义 CSS 类: .card-grid-3, .stat-grid, .pipeline ...</span>
+    </div>
+  </div>
+</section>
+
+<!-- Not for -->
+<section>
+  <div class="container">
+    <div class="section-label">Guidelines</div>
+    <div class="section-title">何时不用此 Skill</div>
+    <div class="section-desc">主动提议，不强制。关键在于「用户要做什么决策」而非「为了 HTML 而 HTML」。</div>
+    <div class="card-grid">
+      <div class="card" data-anim>
+        <div class="card-icon"><i data-lucide="x" style="width:18px;height:18px;color:var(--muted)"></i></div>
+        <h3>简短问答</h3>
+        <p>3 行文本就能说清的，不需要 HTML 化</p>
+      </div>
+      <div class="card" data-anim>
+        <div class="card-icon"><i data-lucide="x" style="width:18px;height:18px;color:var(--muted)"></i></div>
+        <h3>纯文本笔记</h3>
+        <p>少于 50 行的笔记，Markdown 足矣</p>
+      </div>
+      <div class="card" data-anim>
+        <div class="card-icon"><i data-lucide="x" style="width:18px;height:18px;color:var(--muted)"></i></div>
+        <h3>需要 Git Diff</h3>
+        <p>需要版本对比的场景，HTML 不友好</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <div class="links">
+      <a href="https://github.com/cat0825/html-artifact-skill" target="_blank">GitHub</a>
+      <a href="https://github.com/op7418/guizang-ppt-skill" target="_blank">guizang-ppt-skill</a>
+      <a href="https://x.com/trq212" target="_blank">@trq212</a>
+      <a href="https://craft.do" target="_blank">Craft</a>
+    </div>
+    <div class="copy">HTML Artifact · Craft Agent Skill · cat0825</div>
+  </div>
+</footer>
+
+<script>
+  lucide.createIcons();
+
+  // Motion One entrance animations
+  document.addEventListener('DOMContentLoaded', () => {
+    const { animate } = Motion;
+    const els = document.querySelectorAll('[data-anim]');
+    els.forEach((el, i) => {
+      animate(el, { opacity: [0, 1], y: [16, 0] }, {
+        duration: 0.5,
+        delay: i * 0.06,
+        easing: 'ease-out'
+      });
+    });
+  });
+</script>
+</body>
+</html>
